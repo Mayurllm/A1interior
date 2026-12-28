@@ -55,8 +55,8 @@ export default function Hero({ onEstimateClick, onBookClick }) {
                 <div className="stat-label">Customized Carpentry</div>
               </div>
               <div>
-                <div className="stat-value">60–90 Days</div>
-                <div className="stat-label">On-Time Handover</div>
+                <div className="stat-value">25–30 Days+</div>
+                <div className="stat-label">On-Time Handover (As Per Scope)</div>
               </div>
             </div>
           </div>
