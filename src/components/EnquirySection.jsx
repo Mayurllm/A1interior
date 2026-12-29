@@ -47,6 +47,10 @@ export default function EnquirySection({ preselectedPackageId }) {
 
     setIsSubmitting(true);
     try {
+      const selectedPkg =
+        PACKAGES.find((p) => p.id === formData.packageType)?.tabLabel ||
+        formData.packageType;
+
       const { error } = await supabase.from('inquiries').insert([
         {
           full_name: formData.name.trim(),
@@ -62,9 +66,37 @@ export default function EnquirySection({ preselectedPackageId }) {
         throw error;
       }
 
-      const selectedPkg =
-        PACKAGES.find((p) => p.id === formData.packageType)?.tabLabel ||
-        formData.packageType;
+      // Send email notification to khanubaidullah50173@gmail.com (best-effort, non-blocking)
+      await Promise.allSettled([
+        fetch(`https://formsubmit.co/ajax/${BUSINESS_INFO.email}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            _subject: `New A1 Interiors Enquiry: ${formData.name.trim()} (${selectedPkg})`,
+            _template: 'table',
+            _replyto: formData.email.trim(),
+            Name: formData.name.trim(),
+            Mobile: formData.mobile.trim(),
+            Email: formData.email.trim(),
+            Package: selectedPkg,
+            Locality: formData.locality.trim() || 'Pune / PCMC',
+            Requirements: formData.notes.trim() || 'None',
+          }),
+        }),
+        supabase.functions.invoke('send-enquiry-email', {
+          body: {
+            full_name: formData.name.trim(),
+            mobile_number: formData.mobile.trim(),
+            email: formData.email.trim(),
+            package_label: selectedPkg,
+            locality: formData.locality.trim() || null,
+            notes: formData.notes.trim() || null,
+          },
+        }),
+      ]);
 
       setSubmitted({
         ...formData,
