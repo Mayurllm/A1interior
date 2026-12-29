@@ -66,24 +66,29 @@ export default function EnquirySection({ preselectedPackageId }) {
         throw error;
       }
 
-      // Send email notification to khanubaidullah50173@gmail.com (best-effort, non-blocking)
+      // Send email notification to khanubaidullah50173@gmail.com via Web3Forms (browser-side) + Supabase Edge Function
+      const web3FormsKey =
+        import.meta.env.VITE_WEB3FORMS_ACCESS_KEY ||
+        '9e7099d1-235f-4975-9e9a-00139e56ea75';
+
       await Promise.allSettled([
-        fetch(`https://formsubmit.co/ajax/${BUSINESS_INFO.email}`, {
+        fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Accept: 'application/json',
           },
           body: JSON.stringify({
-            _subject: `New A1 Interiors Enquiry: ${formData.name.trim()} (${selectedPkg})`,
-            _template: 'table',
-            _replyto: formData.email.trim(),
-            Name: formData.name.trim(),
-            Mobile: formData.mobile.trim(),
-            Email: formData.email.trim(),
-            Package: selectedPkg,
-            Locality: formData.locality.trim() || 'Pune / PCMC',
-            Requirements: formData.notes.trim() || 'None',
+            access_key: web3FormsKey,
+            subject: `New A1 Interiors Enquiry: ${formData.name.trim()} (${selectedPkg})`,
+            from_name: 'A1 Interiors Website',
+            replyto: formData.email.trim(),
+            name: formData.name.trim(),
+            mobile: formData.mobile.trim(),
+            email: formData.email.trim(),
+            package: selectedPkg,
+            locality: formData.locality.trim() || 'Pune / PCMC',
+            requirements: formData.notes.trim() || 'None',
           }),
         }),
         supabase.functions.invoke('send-enquiry-email', {
